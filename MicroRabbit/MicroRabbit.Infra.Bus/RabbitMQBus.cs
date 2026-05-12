@@ -42,7 +42,7 @@ namespace MicroRabbit.Infra.Bus
             {
                 var eventName = @event.GetType().Name;
 
-                channel.QueueDeclare(eventName, false, false, false, null);
+                channel.QueueDeclare(eventName, true, false, false, null);
 
                 var message = JsonConvert.SerializeObject(@event);
                 var body = Encoding.UTF8.GetBytes(message);
@@ -93,7 +93,7 @@ namespace MicroRabbit.Infra.Bus
 
             var eventName = typeof(T).Name;
 
-            channel.QueueDeclare(eventName, false, false, false, null);
+            channel.QueueDeclare(eventName, true, false, false, null);
 
             var consumer = new AsyncEventingBasicConsumer(channel);
             consumer.Received += Consumer_Received;
@@ -104,7 +104,7 @@ namespace MicroRabbit.Infra.Bus
         private async Task Consumer_Received(object sender, BasicDeliverEventArgs e)
         {
             var eventName = e.RoutingKey;
-            var message = Encoding.UTF8.GetString(e.Body);
+            var message = Encoding.UTF8.GetString(e.Body.Span);
 
             try
             {
